@@ -1,0 +1,44 @@
+#!/bin/sh
+#
+#
+#
+#
+cp rept.res $1
+cp stat.res $1
+cp time.res $1
+#
+cp dens*.res $1
+cp uvel*.res $1
+cp ener*.res $1
+cp pres*.res $1
+cp temp*.res $1
+cp yf*.res $1
+#
+cp senga2.res $1
+#
+cp cont.dat $1
+cp chem.dat $1
+cp diff.dat $1
+cp radn.dat $1
+#
+cp com_senga2.h $1
+#
+cp dmpi0000000.dat $1
+#cp dmpi0000010.dat $1
+#cp dmpi0000020.dat $1
+#cp dmpi0000030.dat $1
+#cp dmpi0000040.dat $1
+#cp dmpi0000050.dat $1
+#cp dmpi0000060.dat $1
+#cp dmpi0000070.dat $1
+#
+cp dmpi0000001.dat $1
+#cp dmpi0000011.dat $1
+#cp dmpi0000021.dat $1
+#cp dmpi0000031.dat $1
+#cp dmpi0000041.dat $1
+#cp dmpi0000051.dat $1
+#cp dmpi0000061.dat $1
+#cp dmpi0000071.dat $1
+#
+exit

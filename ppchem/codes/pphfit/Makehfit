@@ -1,0 +1,10 @@
+#!/bin/sh
+#
+#  script to make pphfit
+#
+#  standard version using mpif77
+#
+#mpif77 -g -fimplicit-none -fcheck=all -ffpe-trap=invalid,zero,overflow,denormal -Wall -o pphfit pphfit.f chmfin.f trefit.f chmout.f polcoe.f -lm
+mpif77 -O3 -Wall -o pphfit pphfit.f chmfin.f trefit.f chmout.f polcoe.f -lm
+#
+exit

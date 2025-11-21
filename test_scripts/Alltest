@@ -1,0 +1,34 @@
+#!/bin/sh
+#
+#
+#
+#
+echo 'Senga2 automated test script'
+#
+mkdir test_results
+#
+echo '1D tests'
+#
+./Alltest1D
+#
+echo '1D tests complete'
+echo ''
+#
+echo '2D tests'
+#
+./Alltest2D
+#
+echo '2D tests complete'
+echo ''
+#
+echo '3D tests'
+#
+./Alltest3D
+#
+echo '3D tests complete'
+echo ''
+#
+echo 'Senga2 automated test script complete'
+echo ''
+#
+exit

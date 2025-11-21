@@ -1,0 +1,57 @@
+#!/bin/sh
+#
+#
+#
+#
+echo '1D CH4 21 step mechanism'
+#
+mkdir test_results/1D/21step
+#
+echo '21 step standard'
+echo 'copying files...'
+cp casefiles/1D/21step/com_senga2.h com_senga2.h
+cp casefiles/1D/21step/chem.dat chem.dat
+cp casefiles/1D/21step/cont_cle.dat cont.dat
+cp casefiles/1D/21step/dmpi0000000_cle.dat dmpi0000000.dat
+echo '...done'
+#
+echo 'compiling...'
+touch *.f
+make
+echo '...done'
+#
+echo 'testing...'
+./Senga2 1 > senga2.res
+echo '...done'
+echo 'saving output files'
+mkdir test_results/1D/21step/standard
+cp cont.dat test_results/1D/21step/standard
+cp chem.dat test_results/1D/21step/standard
+cp com_senga2.h test_results/1D/21step/standard
+cp dmpi0000000.dat test_results/1D/21step/standard
+cp dmpi0000001.dat test_results/1D/21step/standard
+cp senga2.res test_results/1D/21step/standard
+cp rept.res test_results/1D/21step/standard
+cp time.res test_results/1D/21step/standard
+cp stat.res test_results/1D/21step/standard
+cp dens000000.res test_results/1D/21step/standard
+cp uvel000000.res test_results/1D/21step/standard
+cp ener000000.res test_results/1D/21step/standard
+cp pres000000.res test_results/1D/21step/standard
+cp temp000000.res test_results/1D/21step/standard
+cp yf01000000.res test_results/1D/21step/standard
+cp yf02000000.res test_results/1D/21step/standard
+cp yf03000000.res test_results/1D/21step/standard
+cp yf04000000.res test_results/1D/21step/standard
+cp yf05000000.res test_results/1D/21step/standard
+cp yf06000000.res test_results/1D/21step/standard
+cp yf07000000.res test_results/1D/21step/standard
+cp yf08000000.res test_results/1D/21step/standard
+cp yf09000000.res test_results/1D/21step/standard
+echo '...done'
+echo ''
+#
+echo '1D CH4 21 step mechanism standard test complete'
+echo ''
+#
+exit

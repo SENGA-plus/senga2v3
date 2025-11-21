@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+#
+#
+#
+echo 'Senga2 pre test procedure'
+echo ''
+echo 'save existing run files in subdirectory pretest...'
+#
+mkdir pretest
+#
+cp com_senga2.h pretest
+cp cont.dat pretest
+cp chem.dat pretest
+cp diff.dat pretest
+cp radn.dat pretest
+cp dmpi000*0.dat pretest
+cp flamin.f pretest
+cp dfbyd*.f pretest
+cp d2fd*.f pretest
+#
+echo '...completed'
+#
+exit

@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+#
+#
+#
+rm rept.res
+rm stat.res
+rm time.res
+#
+rm pres*.res
+rm uvel*.res
+rm temp*.res
+rm dens*.res
+rm ener*.res
+rm yf*.res
+#
+time mpirun -c $1 senga2
+#
+exit

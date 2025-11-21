@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+#
+#
+#
+echo 'ppthrm'
+cd ppchem/codes/ppthrm
+./Makept
+cp ppthrm ../..
+cd ../../..
+#
+echo 'ppchem'
+cd ppchem/codes/ppchem
+./Makepp
+cp ppchem ../..
+cd ../../..
+#
+echo 'pphfit'
+cd ppchem/codes/pphfit
+./Makehfit
+cp pphfit ../..
+cd ../../..
+#
+echo 'ppdiff'
+cd ppchem/codes/ppdiff
+./Makepd
+cp ppdiff ../..
+cd ../../..
+#
+echo 'ppdfit'
+cd ppchem/codes/ppdfit
+./Makedfit
+cp ppdfit ../..
+cd ../../..
+#
+echo 'ppradn'
+cd ppchem/codes/ppradn
+./Makeradn
+cp ppradn ../..
+cd ../../..
+#
+echo 'parlib'
+cd parlib
+./Makepar
+cd ..
+#
+echo 'fftlib'
+cd fftlib
+./Makeftl
+cd ..
+#
+echo 'rndlib'
+cd rndlib
+./Makeran
+cd ..
+#
+echo 'morpher'
+cd morpher_source
+./Makemorf
+mv s2morf ..
+cd ..
+#
+echo 'toview'
+cd toview_source
+./Makeview
+mv toview ..
+cd ..
+#
+echo 'stoich'
+cd stoich_source
+./Makestoich
+mv stoich ..
+cd ..
+#
+echo 'senga2'
+rm senga2
+make
+#
+exit

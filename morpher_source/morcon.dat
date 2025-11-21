@@ -1,0 +1,13 @@
+#
+#  data file for S2MORF: morphing tool for SENGA2
+#
+#
+#
+#   no of processors x,y,z; input
+    4     2    2
+#   no of processors x,y,z; output
+    4     2    2
+#   data file formats: input, output: 0=unformatted, 1=formatted
+    1     1
+#
+# end of file

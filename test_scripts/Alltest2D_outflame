@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+#
+#
+#
+echo '2D outwardly-propagating circular flame'
+#
+mkdir test_results/2D/outflame
+#
+echo 'copying files...'
+cp casefiles/2D/outflame/com_senga2.h com_senga2.h
+cp casefiles/2D/outflame/chem.dat chem.dat
+cp casefiles/2D/outflame/cont.dat cont.dat
+cp casefiles/2D/outflame/dmpi_outflame.tar dmpi_outflame.tar
+tar zxvf dmpi_outflame.tar
+echo '...done'
+#
+echo 'compiling...'
+touch *.f
+make
+echo '...done'
+#
+echo 'testing...'
+./Senga2 4 > senga2.res
+echo '...done'
+echo 'saving output files'
+cp cont.dat test_results/2D/outflame
+cp chem.dat test_results/2D/outflame
+cp com_senga2.h test_results/2D/outflame
+tar zcvf dmpi_outflame.tar \
+dmpi0000000.dat dmpi0000010.dat dmpi0000020.dat dmpi0000030.dat
+cp dmpi_outflame.tar test_results/2D/outflame
+cp senga2.res test_results/2D/outflame
+cp rept.res test_results/2D/outflame
+cp time.res test_results/2D/outflame
+cp stat.res test_results/2D/outflame
+tar zcvf reso_outflame.tar \
+reso0000000000.res reso0000010000.res reso0000020000.res reso0000030000.res
+cp reso_outflame.tar test_results/2D/outflame
+echo '...done'
+echo ''
+#
+echo '2D outwardly-propagating circular flame test complete'
+echo ''
+#
+exit

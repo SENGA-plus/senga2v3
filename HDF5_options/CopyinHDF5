@@ -1,0 +1,21 @@
+#!/bin/sh
+#
+# script to copy the HDF5 i/o routines
+#
+#
+# save the non-HDF5 routines
+cp finish.f finish_nonHDF5.f 
+cp indata.f indata_nonHDF5.f 
+cp output.f output_nonHDF5.f 
+cp Makefile Makefile_nonHDF5
+#
+# copy the HDF5 routines
+cp HDF5_options/com_s2HDF5.h com_s2HDF5.h
+cp HDF5_options/finish.f finish.f 
+cp HDF5_options/indata.f indata.f 
+cp HDF5_options/output.f output.f 
+cp HDF5_options/hdf5io.f hdf5io.f 
+cp HDF5_options/Makefile Makefile
+cp HDF5_options/MakeHDF5io MakeHDF5io
+#
+exit

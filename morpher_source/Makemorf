@@ -1,0 +1,9 @@
+#!/bin/sh
+#
+# script to make s2morf
+#
+# standard version using mpif77
+#
+mpif77 -o s2morf -O3 -fimplicit-none -Wall s2morf.f
+#
+exit

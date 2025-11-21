@@ -1,0 +1,763 @@
+      SUBROUTINE BCXLYR 
+ 
+C     *************************************************************************
+C
+C     BCXLYR
+C     ======
+C
+C     AUTHOR
+C     ------
+C     R.S.CANT  --  CAMBRIDGE UNIVERSITY ENGINEERING DEPARTMENT
+C
+C     CHANGE RECORD
+C     -------------
+C     05-OCT-2022:  CREATED
+C     07-JUL-2023:  RSC BUG FIX BC EDGE AND CORNER TREATMENT
+C
+C     DESCRIPTION
+C     -----------
+C     DNS CODE SENGA2
+C     COMPUTES CHARACTERISTIC BOUNDARY CONDITIONS FOR ALL PDES
+C     EDGE: X-DIRECTION LEFT-HAND END, Y-DIRECTION RIGHT-HAND END
+C
+C     *************************************************************************
+
+
+C     GLOBAL DATA
+C     ===========
+C     -------------------------------------------------------------------------
+      INCLUDE 'com_senga2.h'
+C     -------------------------------------------------------------------------
+
+
+C     =========================================================================
+
+C     STR ARRAYS CONTAIN STORED VALUES
+C     STRUXL = PRIMITIVE U-VELOCITY COMPONENT
+C     STRVXL = PRIMITIVE V-VELOCITY COMPONENT
+C     STRWXL = PRIMITIVE W-VELOCITY COMPONENT
+C     STRPXL = PRESSURE
+C     STRDXL = DENSITY
+C     STRTXL = TEMPERATURE
+C     STREXL = INTERNAL ENERGY
+C     STRGXL = MIXTURE CP
+C     STRRXL = MIXTURE SPECIFIC GAS CONSTANT
+C     STRYXL(ISPEC) = SPECIES MASS FRACTION
+C     RATEXL(ISPEC) = SPECIES REACTION RATE
+C     STRHXL(ISPEC) = SPECIES ENTHALPY
+
+C     STRUYR = PRIMITIVE U-VELOCITY COMPONENT
+C     STRVYR = PRIMITIVE V-VELOCITY COMPONENT
+C     STRWYR = PRIMITIVE W-VELOCITY COMPONENT
+C     STRPYR = PRESSURE
+C     STRDYR = DENSITY
+C     STRTYR = TEMPERATURE
+C     STREYR = INTERNAL ENERGY
+C     STRGYR = MIXTURE CP
+C     STRRYR = MIXTURE SPECIFIC GAS CONSTANT
+C     STRYYR(ISPEC) = SPECIES MASS FRACTION
+C     RATEYR(ISPEC) = SPECIES REACTION RATE
+C     STRHYR(ISPEC) = SPECIES ENTHALPY
+
+C     BC ARRAYS CONTAIN FIRST DERIVATIVES
+C     BCUXXL = DUDX, BCUYXL = DUDY, BCUZXL = DUDZ
+C     BCVXXL = DVDX, BCVYXL = DVDY, BCVZXL = DVDZ
+C     BCWXXL = DWDX, BCWYXL = DWDY, BCWZXL = DWDZ
+C     BCPXXL = DPDX, BCPYXL = DPDY, BCPZXL = DPDZ
+C     BCDXXL = DRHODX, BCDYXL = DRHODY, BCDZXL = DRHODZ
+C     BCYXXL(ISPEC) = DYDX, BCYYXL(ISPEC) = DYDY, BCYZXL(ISPEC) = DYDZ
+
+C     BCUXYR = DUDX, BCUYYR = DUDY, BCUZYR = DUDZ
+C     BCVXYR = DVDX, BCVYYR = DVDY, BCVZYR = DVDZ
+C     BCWXYR = DWDX, BCWYYR = DWDY, BCWZYR = DWDZ
+C     BCPXYR = DPDX, BCPYYR = DPDY, BCPZYR = DPDZ
+C     BCDXYR = DRHODX, BCDYYR = DRHODY, BCDZYR = DRHODZ
+C     BCYXYR(ISPEC) = DYDX, BCYYYR(ISPEC) = DYDY, BCYZYR(ISPEC) = DYDZ
+
+C     =========================================================================
+
+
+C     LOCAL DATA
+C     ==========
+      DOUBLE PRECISION TRANX2,TRANX3,TRANX4,TRANX5
+      DOUBLE PRECISION TRANY1
+      DOUBLE PRECISION TRANTA,TRANTB,TRANTC,TRANTD,TRANTY
+      DOUBLE PRECISION RHOAYR
+      DOUBLE PRECISION ALPHAX,OMALPX,OMHALX
+      DOUBLE PRECISION ALPHAY,OMALPY,OMHALY
+      DOUBLE PRECISION OVRDET,RHSINX,RHSINY
+      DOUBLE PRECISION BCL1NX,BCL1NY
+      DOUBLE PRECISION BCL5NX,BCL5NY
+      DOUBLE PRECISION FORNOW
+      INTEGER KC
+      INTEGER ISPEC
+
+
+C     BEGIN
+C     =====
+
+C     =========================================================================
+
+C     REDUCED SPECIES ENTHALPY
+C     ------------------------
+      DO ISPEC = 1,NSPEC
+
+        DO KC = KBCLRL,KBCLRR
+
+          STRHXL(JSTOL,KC,ISPEC) = STRHXL(JSTOL,KC,ISPEC)
+     +          - STRGXL(JSTOL,KC)*STRTXL(JSTOL,KC)
+     +                            *RGSPEC(ISPEC)/STRRXL(JSTOL,KC)
+
+          STRHYR(ISTAL,KC,ISPEC) = STRHYR(ISTAL,KC,ISPEC)
+     +          - STRGYR(ISTAL,KC)*STRTYR(ISTAL,KC)
+     +                            *RGSPEC(ISPEC)/STRRYR(ISTAL,KC)
+
+        ENDDO
+
+      ENDDO
+
+C     REDUCED INTERNAL ENERGY
+C     -----------------------
+C     GAMMA, GAMMA-1, 1/(GAMMA-1)
+      DO KC = KBCLRL,KBCLRR
+
+        GAM1XL(JSTOL,KC) = STRGXL(JSTOL,KC) - STRRXL(JSTOL,KC)
+        STREXL(JSTOL,KC) = STREXL(JSTOL,KC)
+     +                      - GAM1XL(JSTOL,KC)*STRTXL(JSTOL,KC)
+        GAM1XL(JSTOL,KC) = STRRXL(JSTOL,KC)/GAM1XL(JSTOL,KC)
+        OVGMXL(JSTOL,KC) = ONE/GAM1XL(JSTOL,KC)
+        GAMMXL(JSTOL,KC) = ONE + GAM1XL(JSTOL,KC)
+
+        GAM1YR(ISTAL,KC) = STRGYR(ISTAL,KC) - STRRYR(ISTAL,KC)
+        STREYR(ISTAL,KC) = STREYR(ISTAL,KC)
+     +                      - GAM1YR(ISTAL,KC)*STRTYR(ISTAL,KC)
+        GAM1YR(ISTAL,KC) = STRRYR(ISTAL,KC)/GAM1YR(ISTAL,KC)
+        OVGMYR(ISTAL,KC) = ONE/GAM1YR(ISTAL,KC)
+        GAMMYR(ISTAL,KC) = ONE + GAM1YR(ISTAL,KC)
+
+      ENDDO
+
+C     SPEED OF SOUND
+C     --------------
+      DO KC = KBCLRL,KBCLRR
+
+        FORNOW=STRGXL(JSTOL,KC)*GAM1XL(JSTOL,KC)*STRTXL(JSTOL,KC)
+        ACOUXL(JSTOL,KC) = SQRT(FORNOW)
+        OVA2XL(JSTOL,KC) = ONE/FORNOW
+
+        FORNOW=STRGYR(ISTAL,KC)*GAM1YR(ISTAL,KC)*STRTYR(ISTAL,KC)
+        ACOUYR(ISTAL,KC) = SQRT(FORNOW)
+        OVA2YR(ISTAL,KC) = ONE/FORNOW
+
+      ENDDO
+
+C     =========================================================================
+
+C     OUTFLOW-OUTFLOW BOUNDARY CONDITIONS
+C     -----------------------------------
+
+      IF((NSBCXL.EQ.NSBCO1).AND.(NSBCYR.EQ.NSBCO1))THEN
+
+C       OUTFLOW BC No 1
+C       SUBSONIC NON-REFLECTING OUTFLOW
+C       WITH OPTION TO SET PRESSURE AT INFINITY
+C       IN X
+
+C       OUTFLOW BC No 1
+C       SUBSONIC NON-REFLECTING OUTFLOW
+C       WITH OPTION TO SET PRESSURE AT INFINITY
+C       IN Y
+
+C       PRECOMPUTE CHEMISTRY TERMS
+        DO KC = KBCLRL,KBCLRR
+
+          SORPXL(JSTOL,KC) = ZERO
+          SORPYR(ISTAL,KC) = ZERO
+
+          DO ISPEC = 1,NSPEC
+
+            SORPXL(JSTOL,KC) = SORPXL(JSTOL,KC)
+     +        + STRHXL(JSTOL,KC,ISPEC)*RATEXL(JSTOL,KC,ISPEC)
+
+            SORPYR(ISTAL,KC) = SORPYR(ISTAL,KC)
+     +        + STRHYR(ISTAL,KC,ISPEC)*RATEYR(ISTAL,KC,ISPEC)
+
+          ENDDO
+
+          SORPXL(JSTOL,KC) = -SORPXL(JSTOL,KC)*GAM1XL(JSTOL,KC)
+          SORPYR(ISTAL,KC) = -SORPYR(ISTAL,KC)*GAM1YR(ISTAL,KC)
+
+        ENDDO
+
+C       RSC 18-SEP-2022 TRANSVERSE TERMS
+C       DAMPING PARAMETERS
+        OMALPX = ALPHXL
+        ALPHAX = ONE - OMALPX
+        OMHALX = HALF*OMALPX
+        OMALPY = ALPHYR
+        ALPHAY = ONE - OMALPY
+        OMHALY = HALF*OMALPY
+
+C       DETERMINANT OF LINEAR SYSTEM
+        OVRDET = ONE - OMHALX*OMHALY
+        OVRDET = ONE/OVRDET
+
+C       SPECIFY L5X,L1Y AS REQUIRED
+        DO KC = KBCLRL,KBCLRR
+
+C         OLD VALUE OF L5X
+          FORNOW = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*BCUXXL(JSTOL,KC)
+          BCL5XL(JSTOL,KC) = HALF*(STRUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+     +                           *(BCPXXL(JSTOL,KC)+FORNOW)
+
+C         OLD VALUE OF L1Y
+          FORNOW = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)*BCVYYR(ISTAL,KC)
+          BCL1YR(ISTAL,KC) = HALF*(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+     +                           *(BCPYYR(ISTAL,KC)-FORNOW)
+
+C         VALUE OF L1X
+          FORNOW = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*BCUXXL(JSTOL,KC)
+          BCL1NX = HALF*(STRUXL(JSTOL,KC)-ACOUXL(JSTOL,KC))
+     +                 *(BCPXXL(JSTOL,KC)-FORNOW)
+
+C         VALUE OF L5Y
+          FORNOW = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)*BCVYYR(ISTAL,KC)
+          BCL5NY = HALF*(STRVYR(ISTAL,KC)+ACOUYR(ISTAL,KC))
+     +                 *(BCPYYR(ISTAL,KC)+FORNOW)
+
+C         TRANSVERSE TERMS IN X
+          TRANTA = STRWXL(JSTOL,KC)*BCPZXL(JSTOL,KC)
+          TRANTB = GAMMXL(JSTOL,KC)*STRPXL(JSTOL,KC)*BCWZXL(JSTOL,KC)
+          TRANTC = STRVXL(JSTOL,KC)*BCUYXL(JSTOL,KC)
+     +           + STRWXL(JSTOL,KC)*BCUZXL(JSTOL,KC)
+          TRANTC = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*TRANTC
+          TRANX5 = HALF*(TRANTA + TRANTB + TRANTC) 
+
+C         TRANSVERSE TERMS IN Y
+          TRANTA = STRWYR(ISTAL,KC)*BCPZYR(ISTAL,KC)
+          TRANTB = GAMMYR(ISTAL,KC)*STRPYR(ISTAL,KC)*BCWZYR(ISTAL,KC)
+          TRANTC = STRUYR(ISTAL,KC)*BCVXYR(ISTAL,KC)
+     +           + STRWYR(ISTAL,KC)*BCVZYR(ISTAL,KC)
+          TRANTC = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)*TRANTC
+          TRANY1 = HALF*(TRANTA + TRANTB - TRANTC) 
+
+C         RHS FOR LINEAR SYSTEM
+          RHSINX = QRTR*SORPXL(JSTOL,KC)
+     +           + COBCXL*ACOUXL(JSTOL,KC)*(STRPXL(JSTOL,KC)-PINFXL)
+     +           - OMHALX*BCL5NY
+     +           - OMALPX*TRANX5
+
+          RHSINY = QRTR*SORPYR(ISTAL,KC)
+     +           + COBCYR*ACOUYR(ISTAL,KC)*(STRPYR(ISTAL,KC)-PINFYR)
+     +           - OMHALY*BCL1NX
+     +           - OMALPY*TRANY1
+
+C         SOLVE THE LINEAR SYSTEM
+          BCL5NX = OVRDET*(RHSINX - OMHALX*RHSINY)
+          BCL1NY = OVRDET*(RHSINY - OMHALY*RHSINX)
+          
+C         SUBTRACT FROM NEW VALUES OF L5 AND L1
+          BCL5XL(JSTOL,KC) = BCL5NX - BCL5XL(JSTOL,KC)
+          BCL1YR(ISTAL,KC) = BCL1NY - BCL1YR(ISTAL,KC)
+
+        ENDDO
+
+C       ADD TO CONSERVATIVE SOURCE TERMS
+        DO KC = KBCLRL,KBCLRR
+
+C         IN X
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+     +                         *(STRUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STRVXL(JSTOL,KC)
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STRWXL(JSTOL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +          - BCL5XL(JSTOL,KC)*(OVA2XL(JSTOL,KC)*STREXL(JSTOL,KC)
+     +                            + STRUXL(JSTOL,KC)/ACOUXL(JSTOL,KC)
+     +                            + OVGMXL(JSTOL,KC))
+
+C         IN Y
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                         - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRUYR(ISTAL,KC)
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +                         - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+     +                         *(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRWYR(ISTAL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +          - BCL1YR(ISTAL,KC)*(OVA2YR(ISTAL,KC)*STREYR(ISTAL,KC)
+     +                            - STRVYR(ISTAL,KC)/ACOUYR(ISTAL,KC)
+     +                            + OVGMYR(ISTAL,KC))
+
+        ENDDO
+
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STRYXL(JSTOL,KC,ISPEC)
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRYYR(ISTAL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       BC INDEXING
+        IBXLYR = ISTAL + 1
+        JBXLYR = JSTOL - 1
+
+      ENDIF
+
+C     =========================================================================
+
+C     INFLOW-OUTFLOW BOUNDARY CONDITIONS
+C     ----------------------------------
+C     INFLOW BC No 1 IN X; OUTFLOW BC No 1 IN Y
+
+      IF((NSBCXL.EQ.NSBCI1).AND.(NSBCYR.EQ.NSBCO1))THEN
+
+C       INFLOW BC No 1
+C       SUBSONIC NON-REFLECTING LAMINAR INFLOW
+C       IN X
+
+C       OUTFLOW BC No 1
+C       SUBSONIC NON-REFLECTING OUTFLOW
+C       WITH OPTION TO SET PRESSURE AT INFINITY
+C       IN Y
+
+C       PRECOMPUTE CHEMISTRY TERMS
+        DO KC = KBCLRL,KBCLRR
+
+          SORPXL(JSTOL,KC) = ZERO
+          SORPYR(ISTAL,KC) = ZERO
+
+          DO ISPEC = 1,NSPEC
+
+            SORPXL(JSTOL,KC) = SORPXL(JSTOL,KC)
+     +        + STRHXL(JSTOL,KC,ISPEC)*RATEXL(JSTOL,KC,ISPEC)
+
+            SORPYR(ISTAL,KC) = SORPYR(ISTAL,KC)
+     +        + STRHYR(ISTAL,KC,ISPEC)*RATEYR(ISTAL,KC,ISPEC)
+
+          ENDDO
+
+          SORPXL(JSTOL,KC) = -SORPXL(JSTOL,KC)*GAM1XL(JSTOL,KC)
+          SORPYR(ISTAL,KC) = -SORPYR(ISTAL,KC)*GAM1YR(ISTAL,KC)
+
+        ENDDO
+
+C       RSC 18-SEP-2022 TRANSVERSE TERMS
+C       DAMPING PARAMETERS
+        OMALPX = ALPHXL
+        ALPHAX = ONE - OMALPX
+        OMHALX = HALF*OMALPX
+
+C       SPECIFY L's AS REQUIRED
+        DO KC = KBCLRL,KBCLRR
+
+C         OLD VALUES OF L2X,L3X,L4X
+          BCL2XL(JSTOL,KC) = STRUXL(JSTOL,KC)
+     +    *(BCDXXL(JSTOL,KC)-BCPXXL(JSTOL,KC)*OVA2XL(JSTOL,KC))
+          BCL3XL(JSTOL,KC) = STRUXL(JSTOL,KC)*BCVXXL(JSTOL,KC)
+          BCL4XL(JSTOL,KC) = STRUXL(JSTOL,KC)*BCwXXL(JSTOL,KC)
+
+C         OLD VALUE OF L5X
+          FORNOW = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*BCUXXL(JSTOL,KC)
+          BCL5XL(JSTOL,KC) = HALF*(STRUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+     +                           *(BCPXXL(JSTOL,KC)+FORNOW)
+
+C         OLD VALUE OF L1Y
+          FORNOW = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)*BCVYYR(ISTAL,KC)
+          BCL1YR(ISTAL,KC) = HALF*(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+     +                           *(BCPYYR(ISTAL,KC)-FORNOW)
+
+C         VALUE OF L5Y
+          RHOAYR = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)
+          FORNOW = RHOAYR*BCVYYR(ISTAL,KC)
+          BCL5NY = HALF*(STRVYR(ISTAL,KC)+ACOUYR(ISTAL,KC))
+     +                 *(BCPYYR(ISTAL,KC)+FORNOW)
+
+C         TRANSVERSE TERMS IN X
+          TRANTA = STRWXL(JSTOL,KC)*BCPZXL(JSTOL,KC)
+          TRANX2 = TRANTA + STRVXL(JSTOL,KC)*BCPYXL(JSTOL,KC)
+          TRANTB = GAMMXL(JSTOL,KC)*STRPXL(JSTOL,KC)*BCWZXL(JSTOL,KC)
+          TRANTC = STRVXL(JSTOL,KC)*BCUYXL(JSTOL,KC)
+     +           + STRWXL(JSTOL,KC)*BCUZXL(JSTOL,KC)
+          TRANTC = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*TRANTC
+          TRANTD = STRVXL(JSTOL,KC)*BCDYXL(JSTOL,KC)
+     +           + STRWXL(JSTOL,KC)*BCDZXL(JSTOL,KC)
+          TRANX3 = STRWXL(JSTOL,KC)*BCVZXL(JSTOL,KC)
+          TRANX4 = STRVXL(JSTOL,KC)*BCWYXL(JSTOL,KC)
+     +           + STRWXL(JSTOL,KC)*BCWZXL(JSTOL,KC)
+     +           + BCPZXL(JSTOL,KC)/STRDXL(JSTOL,KC)
+          TRANX2 = TRANTD - OVA2XL(JSTOL,KC)*TRANX2
+          TRANX5 = HALF*(TRANTA + TRANTB + TRANTC) 
+
+C         SUBTRACT FROM NEW VALUE OF L's
+          BCL2XL(JSTOL,KC) = -OMALPX*TRANX2 - BCL2XL(JSTOL,KC)
+          BCL3XL(JSTOL,KC) = -OMALPX*BCL5NY/RHOAYR
+     +                     - OMALPX*TRANX3
+     +                     - BCL3XL(JSTOL,KC)
+          BCL4XL(JSTOL,KC) = -OMALPX*TRANX4 - BCL4XL(JSTOL,KC)
+          BCL5XL(JSTOL,KC) = HALF*SORPXL(JSTOL,KC)
+     +              + COBCXL*ACOUXL(JSTOL,KC)*(STRPXL(JSTOL,KC)-PINFXL)
+     +                     - OMHALX*BCL5NY
+     +                     - OMALPX*TRANX5
+     +                     - BCL5XL(JSTOL,KC)
+
+          BCL1YR(ISTAL,KC) = -BCL1YR(ISTAL,KC)
+
+        ENDDO
+
+C       LYX
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+C           OLD VALUE OF LYX
+            BCLYXL(JSTOL,KC,ISPEC) =
+     +               STRUXL(JSTOL,KC)*BCYXXL(JSTOL,KC,ISPEC)
+
+C           TRANSVERSE TERMS
+            TRANTY = STRVXL(JSTOL,KC)*BCYYXL(JSTOL,KC,ISPEC)
+     +             + STRWXL(JSTOL,KC)*BCYZXL(JSTOL,KC,ISPEC)
+
+C           SUBTRACT FROM NEW VALUE OF L's (=0 FOR LYX)
+            BCLYXL(JSTOL,KC,ISPEC) =
+     +                           RATEXL(JSTOL,KC,ISPEC)/STRDXL(JSTOL,KC)
+     +                             - OMALPX*TRANTY
+     +                             - BCLYXL(JSTOL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       ADD TO CONSERVATIVE SOURCE TERMS
+        DO KC = KBCLRL,KBCLRR
+
+C         IN X
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STRUXL(JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+     +                         *(STRUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STRVXL(JSTOL,KC)
+     +                         - BCL3XL(JSTOL,KC)*STRDXL(JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STRVXL(JSTOL,KC)
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STRWXL(JSTOL,KC)
+     +                         - BCL4XL(JSTOL,KC)*STRDXL(JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STRWXL(JSTOL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STREXL(JSTOL,KC)
+     +              - BCL3XL(JSTOL,KC)*STRDXL(JSTOL,KC)*STRVXL(JSTOL,KC)
+     +              - BCL4XL(JSTOL,KC)*STRDXL(JSTOL,KC)*STRWXL(JSTOL,KC)
+     +          - BCL5XL(JSTOL,KC)*(OVA2XL(JSTOL,KC)*STREXL(JSTOL,KC)
+     +                            + STRUXL(JSTOL,KC)/ACOUXL(JSTOL,KC)
+     +                            + OVGMXL(JSTOL,KC))
+
+C         IN Y
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                         - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRUYR(ISTAL,KC)
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +                         - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+     +                         *(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRWYR(ISTAL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +          - BCL1YR(ISTAL,KC)*(OVA2YR(ISTAL,KC)*STREYR(ISTAL,KC)
+     +                            - STRVYR(ISTAL,KC)/ACOUYR(ISTAL,KC)
+     +                            + OVGMYR(ISTAL,KC))
+
+        ENDDO
+
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+            FORNOW = BCLYXL(JSTOL,KC,ISPEC)*STRDXL(JSTOL,KC)
+
+            ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +                           - FORNOW*STRHXL(JSTOL,KC,ISPEC)
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - (BCL2XL(JSTOL,KC)+BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC))
+     +                                  *STRYXL(JSTOL,KC,ISPEC)
+     +                                 - FORNOW
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRYYR(ISTAL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       BC INDEXING
+        IBXLYR = ISTAL + 1
+        JBXLYR = JSTOL - 1
+
+      ENDIF
+C     INFLOW BC No 1 IN X; OUTFLOW BC No 1 IN Y
+
+C     =========================================================================
+
+C     INFLOW-OUTFLOW BOUNDARY CONDITIONS
+C     ----------------------------------
+C     INFLOW BC No 4 IN X; OUTFLOW BC No 1 IN Y
+
+      IF((NSBCXL.EQ.NSBCI4).AND.(NSBCYR.EQ.NSBCO1))THEN
+
+C       INFLOW BC No 4
+C       SUBSONIC NON-REFLECTING INFLOW
+C       WITH SPECIFIED INLET VELOCITY,TEMPERATURE AND MASS FRACTIONS
+C       IN X
+
+C       OUTFLOW BC No 1
+C       SUBSONIC NON-REFLECTING OUTFLOW
+C       WITH OPTION TO SET PRESSURE AT INFINITY
+C       IN Y
+
+C       CHEMISTRY TERMS NOT REQUIRED FOR THIS BC
+
+C       RSC 18-SEP-2022 TRANSVERSE TERMS
+C       DAMPING PARAMETERS
+        OMALPX = ALPHXL
+        ALPHAX = ONE - OMALPX
+        OMHALX = HALF*OMALPX
+
+C       SAVE BOUNDARY VELOCITY COMPONENTS AND TEMPERATURE
+        DO KC = KBCLRL,KBCLRR
+
+          STLUXL(JSTOL,KC) = STRUXL(JSTOL,KC)
+          STLVXL(JSTOL,KC) = STRVXL(JSTOL,KC)
+          STLWXL(JSTOL,KC) = STRWXL(JSTOL,KC)
+          STLTXL(JSTOL,KC) = STRTXL(JSTOL,KC)
+
+        ENDDO
+
+C       SAVE BOUNDARY MASS FRACTIONS
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+            STLYXL(JSTOL,KC,ISPEC) = STRYXL(JSTOL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       SET VELOCITY COMPONENTS
+        CALL BCUTXL
+
+C       SET REQUIRED TEMPERATURE
+        CALL BCTTXL
+
+C       SET MASS FRACTIONS
+        CALL BCYTXL
+
+C       SPECIFY L's AS REQUIRED
+        DO KC = KBCLRL,KBCLRR
+
+C         OLD VALUES OF L2X,L3X,L4X
+          BCL2XL(JSTOL,KC) = STRUXL(JSTOL,KC)
+     +    *(BCDXXL(JSTOL,KC)-BCPXXL(JSTOL,KC)*OVA2XL(JSTOL,KC))
+          BCL3XL(JSTOL,KC) = STRUXL(JSTOL,KC)*BCVXXL(JSTOL,KC)
+          BCL4XL(JSTOL,KC) = STRUXL(JSTOL,KC)*BCwXXL(JSTOL,KC)
+
+C         OLD VALUE OF L5X
+          FORNOW = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*BCUXXL(JSTOL,KC)
+          BCL5XL(JSTOL,KC) = HALF*(STRUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+     +                           *(BCPXXL(JSTOL,KC)+FORNOW)
+
+C         OLD VALUE OF L1Y
+          FORNOW = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)*BCVYYR(ISTAL,KC)
+          BCL1YR(ISTAL,KC) = HALF*(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+     +                           *(BCPYYR(ISTAL,KC)-FORNOW)
+
+C         VALUE OF L5Y
+          RHOAYR = STRDYR(ISTAL,KC)*ACOUYR(ISTAL,KC)
+          FORNOW = RHOAYR*BCVYYR(ISTAL,KC)
+          BCL5NY = HALF*(STRVYR(ISTAL,KC)+ACOUYR(ISTAL,KC))
+     +                 *(BCPYYR(ISTAL,KC)+FORNOW)
+
+C         TRANSVERSE TERMS IN X
+          TRANTA = STLWXL(JSTOL,KC)*BCPZXL(JSTOL,KC)
+          TRANX2 = TRANTA + STLVXL(JSTOL,KC)*BCPYXL(JSTOL,KC)
+          TRANTB = GAMMXL(JSTOL,KC)*STRPXL(JSTOL,KC)*BCWZXL(JSTOL,KC)
+          TRANTC = STLVXL(JSTOL,KC)*BCUYXL(JSTOL,KC)
+     +           + STLWXL(JSTOL,KC)*BCUZXL(JSTOL,KC)
+          TRANTC = STRDXL(JSTOL,KC)*ACOUXL(JSTOL,KC)*TRANTC
+          TRANTD = STLVXL(JSTOL,KC)*BCDYXL(JSTOL,KC)
+     +           + STLWXL(JSTOL,KC)*BCDZXL(JSTOL,KC)
+          TRANX3 = STLWXL(JSTOL,KC)*BCVZXL(JSTOL,KC)
+          TRANX4 = STLVXL(JSTOL,KC)*BCWYXL(JSTOL,KC)
+     +           + STLWXL(JSTOL,KC)*BCWZXL(JSTOL,KC)
+     +           + BCPZXL(JSTOL,KC)/STRDXL(JSTOL,KC)
+          TRANX2 = TRANTD - OVA2XL(JSTOL,KC)*TRANX2
+          TRANX5 = HALF*(TRANTA + TRANTB + TRANTC) 
+
+C         SUBTRACT FROM NEW VALUE OF L's
+          FORNOW = CTBCXL*STRDXL(JSTOL,KC)*STRRXL(JSTOL,KC)
+     +                   /ACOUXL(JSTOL,KC)
+          BCL2XL(JSTOL,KC) = FORNOW*(STLTXL(JSTOL,KC)-STRTXL(JSTOL,KC))
+     +                     - OMALPX*TRANX2
+     +                     - BCL2XL(JSTOL,KC)
+          FORNOW = CVBCXL*ACOUXL(JSTOL,KC)
+          BCL3XL(JSTOL,KC) = FORNOW*(STLVXL(JSTOL,KC)-STRVXL(JSTOL,KC))
+     +                     - OMALPX*BCL5NY/RHOAYR
+     +                     - OMALPX*TRANX3
+     +                     - BCL3XL(JSTOL,KC)
+          FORNOW = CWBCXL*ACOUXL(JSTOL,KC)
+          BCL4XL(JSTOL,KC) = FORNOW*(STLWXL(JSTOL,KC)-STRWXL(JSTOL,KC))
+     +                     - OMALPX*TRANX4
+     +                     - BCL4XL(JSTOL,KC)
+          FORNOW = CUBCXL*STRDXL(JSTOL,KC)
+     +                   *ACOUXL(JSTOL,KC)*ACOUXL(JSTOL,KC)
+          BCL5XL(JSTOL,KC) = FORNOW*(STLUXL(JSTOL,KC)-STRUXL(JSTOL,KC))
+     +                     - OMHALX*BCL5NY
+     +                     - OMALPX*TRANX5
+     +                     - BCL5XL(JSTOL,KC)
+
+          BCL1YR(ISTAL,KC) = -BCL1YR(ISTAL,KC)
+
+        ENDDO
+
+C       LYX
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+C           OLD VALUE OF LYX
+            BCLYXL(JSTOL,KC,ISPEC) =
+     +               STRUXL(JSTOL,KC)*BCYXXL(JSTOL,KC,ISPEC)
+
+C           TRANSVERSE TERMS
+            TRANTY = STLVXL(JSTOL,KC)*BCYYXL(JSTOL,KC,ISPEC)
+     +             + STLWXL(JSTOL,KC)*BCYZXL(JSTOL,KC,ISPEC)
+
+C           SUBTRACT FROM NEW VALUE OF L's
+            FORNOW = CYBCXL*ACOUXL(JSTOL,KC)
+            BCLYXL(JSTOL,KC,ISPEC) = FORNOW*(STLYXL(JSTOL,KC,ISPEC)
+     +                                     - STRYXL(JSTOL,KC,ISPEC))
+     +                             - OMALPX*TRANTY
+     +                             - BCLYXL(JSTOL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       ADD TO CONSERVATIVE SOURCE TERMS
+        DO KC = KBCLRL,KBCLRR
+
+C         IN X
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STLUXL(JSTOL,KC)
+     +                         - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)
+     +                         *(STLUXL(JSTOL,KC)+ACOUXL(JSTOL,KC))
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STLVXL(JSTOL,KC)
+     +                         - BCL3XL(JSTOL,KC)*STRDXL(JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STLVXL(JSTOL,KC)
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STLWXL(JSTOL,KC)
+     +                         - BCL4XL(JSTOL,KC)*STRDXL(JSTOL,KC)
+     +              - BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC)*STLWXL(JSTOL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +                         - BCL2XL(JSTOL,KC)*STREXL(JSTOL,KC)
+     +              - BCL3XL(JSTOL,KC)*STRDXL(JSTOL,KC)*STLVXL(JSTOL,KC)
+     +              - BCL4XL(JSTOL,KC)*STRDXL(JSTOL,KC)*STLWXL(JSTOL,KC)
+     +          - BCL5XL(JSTOL,KC)*(OVA2XL(JSTOL,KC)*STREXL(JSTOL,KC)
+     +                            + STLUXL(JSTOL,KC)/ACOUXL(JSTOL,KC)
+     +                            + OVGMXL(JSTOL,KC))
+
+C         IN Y
+          DRHS(ISTAL,JSTOL,KC) = DRHS(ISTAL,JSTOL,KC)
+     +                      - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+
+          URHS(ISTAL,JSTOL,KC) = URHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRUYR(ISTAL,KC)
+
+          VRHS(ISTAL,JSTOL,KC) = VRHS(ISTAL,JSTOL,KC)
+     +                         - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)
+     +                         *(STRVYR(ISTAL,KC)-ACOUYR(ISTAL,KC))
+
+          WRHS(ISTAL,JSTOL,KC) = WRHS(ISTAL,JSTOL,KC)
+     +              - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRWYR(ISTAL,KC)
+
+          ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +             - BCL1YR(ISTAL,KC)*(OVA2YR(ISTAL,KC)*STREYR(ISTAL,KC)
+     +                            - STRVYR(ISTAL,KC)/ACOUYR(ISTAL,KC)
+     +                            + OVGMYR(ISTAL,KC))
+
+        ENDDO
+
+        DO ISPEC = 1,NSPEC
+
+          DO KC = KBCLRL,KBCLRR
+
+            FORNOW = BCLYXL(JSTOL,KC,ISPEC)*STRDXL(JSTOL,KC)
+
+            ERHS(ISTAL,JSTOL,KC) = ERHS(ISTAL,JSTOL,KC)
+     +                           - FORNOW*STRHXL(JSTOL,KC,ISPEC)
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - (BCL2XL(JSTOL,KC)+BCL5XL(JSTOL,KC)*OVA2XL(JSTOL,KC))
+     +                                  *STLYXL(JSTOL,KC,ISPEC)
+     +                                 - FORNOW
+
+            YRHS(ISTAL,JSTOL,KC,ISPEC) = YRHS(ISTAL,JSTOL,KC,ISPEC)
+     +        - BCL1YR(ISTAL,KC)*OVA2YR(ISTAL,KC)*STRYYR(ISTAL,KC,ISPEC)
+
+          ENDDO
+
+        ENDDO
+
+C       BC INDEXING
+        IBXLYR = ISTAL + 1
+        JBXLYR = JSTOL - 1
+
+      ENDIF
+C     INFLOW BC No 4 IN X; OUTFLOW BC No 1 IN Y
+
+C     =========================================================================
+
+
+      RETURN
+      END

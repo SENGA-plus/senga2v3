@@ -1,0 +1,8 @@
+#!/bin/sh
+#
+# script to make toview
+#
+#
+mpif77 -o toview -O3 -fimplicit-none -Wall toview.f
+#
+exit

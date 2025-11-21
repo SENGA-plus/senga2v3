@@ -1,0 +1,24 @@
+README file for SENGA2 v3.0 using HDF5
+--------------------------------------
+Original code author: Stewart Cant, Cambridge University Engineering Department
+
+Getting started with HDF5 on ARCHER2
+------------------------------------
+Copying the files:
+To set up HDF5 for the first time, copy the script CopyinHDF5 from the
+subdirectory HDF5_options into the main directory.  Then copy the rest of the
+HDF5-related files by running the script in the main directory.
+
+Recompiling the SENGA2 code for HDF5:
+First compile the module HDF5IO using the script MakeHDF5.  Note that the
+Makefile for SENGA2 requires this module to be pre-compiled.  Then compile the
+SENGA2 code in the normal way using make.
+
+Stub versions of the header mpif.h and the module HDF5 are included to allow
+compilation of module HDF5IO in the absence of an actual HDF5 library.
+
+IMPORTANT NOTE
+--------------
+This implementation of HDF5 is a prototype and has not been tested!
+
+End of file

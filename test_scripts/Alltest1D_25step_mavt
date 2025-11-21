@@ -1,0 +1,67 @@
+#!/bin/sh
+#
+#
+#
+#
+echo '1D CH4 25 step mechanism with mixture-averaged transport'
+#
+mkdir test_results/1D/25step/mavt
+#
+echo '25 step with mixture-averaged transport'
+echo 'copying files...'
+cp casefiles/1D/25step/com_senga2.h com_senga2.h
+cp casefiles/1D/25step/chem.dat chem.dat
+cp casefiles/1D/25step/diff.dat diff.dat
+cp casefiles/1D/25step/radn.dat radn.dat
+cp casefiles/1D/25step/cont.dat cont.dat
+cp casefiles/1D/25step/dmpi0000000.dat dmpi0000000.dat
+echo '...done'
+#
+echo 'compiling...'
+touch *.f
+make
+echo '...done'
+#
+echo 'testing...'
+./Senga2 1 > senga2.res
+echo '...done'
+echo 'saving output files'
+cp cont.dat test_results/1D/25step/mavt
+cp chem.dat test_results/1D/25step/mavt
+cp diff.dat test_results/1D/25step/mavt
+cp radn.dat test_results/1D/25step/mavt
+cp com_senga2.h test_results/1D/25step/mavt
+cp dmpi0000000.dat test_results/1D/25step/mavt
+cp dmpi0000001.dat test_results/1D/25step/mavt
+cp senga2.res test_results/1D/25step/mavt
+cp rept.res test_results/1D/25step/mavt
+cp time.res test_results/1D/25step/mavt
+cp stat.res test_results/1D/25step/mavt
+cp dens000000.res test_results/1D/25step/mavt
+cp uvel000000.res test_results/1D/25step/mavt
+cp ener000000.res test_results/1D/25step/mavt
+cp pres000000.res test_results/1D/25step/mavt
+cp temp000000.res test_results/1D/25step/mavt
+cp yf01000000.res test_results/1D/25step/mavt
+cp yf02000000.res test_results/1D/25step/mavt
+cp yf03000000.res test_results/1D/25step/mavt
+cp yf04000000.res test_results/1D/25step/mavt
+cp yf05000000.res test_results/1D/25step/mavt
+cp yf06000000.res test_results/1D/25step/mavt
+cp yf07000000.res test_results/1D/25step/mavt
+cp yf08000000.res test_results/1D/25step/mavt
+cp yf09000000.res test_results/1D/25step/mavt
+cp yf10000000.res test_results/1D/25step/mavt
+cp yf11000000.res test_results/1D/25step/mavt
+cp yf12000000.res test_results/1D/25step/mavt
+cp yf13000000.res test_results/1D/25step/mavt
+cp yf14000000.res test_results/1D/25step/mavt
+cp yf15000000.res test_results/1D/25step/mavt
+cp yf16000000.res test_results/1D/25step/mavt
+echo '...done'
+echo ''
+#
+echo '1D CH4 25 step mechanism with mixture averaged transport test complete'
+echo ''
+#
+exit

@@ -1,0 +1,48 @@
+#!/bin/sh
+#
+#
+#
+#
+echo '3D planar flame'
+#
+mkdir test_results/3D/planeflame
+#
+echo 'copying files...'
+cp casefiles/3D/planeflame/com_senga2.h com_senga2.h
+cp casefiles/3D/planeflame/chem.dat chem.dat
+cp casefiles/3D/planeflame/cont.dat cont.dat
+cp casefiles/3D/planeflame/dmpi_planeflame.tar .
+tar zxvf dmpi_planeflame.tar
+echo '...done'
+#
+echo 'compiling...'
+touch *.f
+make
+echo '...done'
+#
+echo 'testing...'
+./Senga2 8 > senga2.res
+echo '...done'
+echo 'saving output files'
+cp cont.dat test_results/3D/planeflame
+cp chem.dat test_results/3D/planeflame
+cp com_senga2.h test_results/3D/planeflame
+tar zcvf dmpi_planeflame.tar \
+dmpi0000000.dat dmpi0000010.dat dmpi0000020.dat dmpi0000030.dat \
+dmpi0000040.dat dmpi0000050.dat dmpi0000060.dat dmpi0000070.dat
+cp dmpi_planeflame.tar test_results/3D/planeflame
+cp senga2.res test_results/3D/planeflame
+cp rept.res test_results/3D/planeflame
+cp time.res test_results/3D/planeflame
+cp stat.res test_results/3D/planeflame
+tar zcvf reso_planeflame.tar \
+reso0000000000.res reso0000010000.res reso0000020000.res reso0000030000.res \
+reso0000040000.res reso0000050000.res reso0000060000.res reso0000070000.res
+cp reso_planeflame.tar test_results/3D/planeflame
+echo '...done'
+echo ''
+#
+echo '3D planar flame test complete'
+echo ''
+#
+exit

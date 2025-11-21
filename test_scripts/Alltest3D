@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+#
+#
+#
+echo 'Senga2 3D test cases'
+echo ''
+#
+# differentiators
+cp differentiators/dfbydz.f .
+cp differentiators/d2fdz2.f .
+cp differentiators/d2fdxz.f .
+cp differentiators/d2fdyz.f .
+#
+mkdir test_results/3D
+#
+./Alltest3D_aironly
+echo ''
+#
+./Alltest3D_planeflame
+echo ''
+#
+./Alltest3D_outflame
+echo ''
+#
+echo 'Senga2 3D tests complete'
+echo ''
+#
+exit

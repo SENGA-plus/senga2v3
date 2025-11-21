@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+#
+#
+#
+echo 'Senga2 post test procedure'
+echo ''
+echo 'retrieve existing run files from subdirectory pretest...'
+#
+cp pretest/com_senga2.h com_senga2.h
+cp pretest/cont.dat cont.dat
+cp pretest/chem.dat chem.dat
+cp pretest/diff.dat diff.dat
+cp pretest/radn.dat radn.dat
+cp pretest/dmpi000*0.dat .
+cp pretest/flamin.f . 
+cp pretest/dfbyd*.f . 
+cp pretest/d2fd*.f . 
+#
+rm -R pretest
+#
+echo '...completed'
+#
+exit
