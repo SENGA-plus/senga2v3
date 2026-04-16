@@ -1471,7 +1471,7 @@
    68    3 -2.0
  Third-body list:
     1
-    1   M         
+    1   M               
  Third-body step list:
     1       0
     2       0
@@ -1642,4 +1642,7 @@
  Other step-list:
     0
  Other step rate data:
+ PLOG step-list:
+    0
+ PLOG step rate data:
  End of file

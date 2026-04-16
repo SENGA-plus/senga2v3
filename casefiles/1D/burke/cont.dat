@@ -14,10 +14,10 @@ No. of processors (x,y,z)
  1      1      1
 
 Time step; start step, no of steps, step switch (0=fixed, 1=adaptive))
- 1.0D-12    1   10000   1
+ 1.0D-12    1   9000   1
 
 Intervals between dumps, reports, statistics, dump output (0/1=un/formatted)
- 10000    1000    10000      1
+ 9000    100    9000      1
 
 Cold start switch (0=cold start, 1=restart), dump input (0/1=un/formatted)
  1      1
@@ -48,7 +48,11 @@ Global boundary condition types
 one per line: x-left; x-right; y-left; y-right; z-left; z-right
 (1=periodic; 1a=inlet; 2b=outlet; 3c=wall; a,b,c denotes BC subtype)
 (four integer and four real parameters allowed for each)
-12    1    0    0   0   2.05D0    0.0D0    0.0D0     0.0D0
+14    0    0    0   3   2.05D0    0.0D0    0.0D0     0.0D0
+                        1.28D1   -1.28D1   1.28D1    1.28D1   1.0D-3   0.0D0  
+                    1    2.83018868D-2
+                    2    2.26415094D-1
+                    9    7.45283019D-1
 21    0    0    0   0   1.0D5     2.87D-1  1.0D-3    0.0D0
 1     0    0    0   0   0.0D0     0.0D0    0.0D0     0.0D0
 1     0    0    0   0   0.0D0     0.0D0    0.0D0     0.0D0

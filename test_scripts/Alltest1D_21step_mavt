@@ -5,7 +5,7 @@
 #
 echo '1D CH4 21 step mechanism with mixture-averaged transport'
 #
-mkdir test_results/1D/21step/mavt
+mkdir test_results/1D/21step/standard_mavt
 #
 echo '21 step with mixture-averaged transport'
 echo 'copying files...'

@@ -2,9 +2,9 @@
 #
 #  script to make ppthrm
 #
-#  standard version using mpif77
+#  F90 version using mpifort
 #
-mpif77 -O3 -Wall -o ppthrm \
-ppthrm.f parser.f chkstr.f erhand.f -lm
+mpifort -O3 -Wall -o ppthrm \
+ppthrm.F90 parser.F90 chkstr.F90 erhand.F90 -lm
 #
 exit

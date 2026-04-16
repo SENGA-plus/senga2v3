@@ -39,6 +39,18 @@ cd ppchem/codes/ppradn
 cp ppradn ../..
 cd ../../..
 #
+echo 'ppchkn'
+cd ppchem/codes/ppchkn
+./Makepk
+cp ppchkn ../..
+cd ../../..
+#
+echo 'ppduck'
+cd ppchem/codes/ppduck
+./Makeduck
+cp ppduck ../..
+cd ../../..
+#
 echo 'parlib'
 cd parlib
 ./Makepar

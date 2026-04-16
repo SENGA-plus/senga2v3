@@ -23,7 +23,8 @@ C     18-SEP-2022:  RSC BC TRANSVERSE TERMS
 C     19-MAY-2023:  RSC BUG FIX GRADIENTS OF LN(TEMPERATURE)
 C     26-MAY-2023:  RSC BUG FIX THERMAL DIFFUSION RATIO
 C     13-JUN-2023:  RSC/PJB BUG FIX J-INDEX
-C     03-DEC-2023:  RSC/VM BUG FIX CONVERT RHO Y TO Y
+C     13-JUN-2023:  RSC/PJB BUG FIX J-INDEX
+C     22-MAR-2026:  RSC BUG FIX THERMAL DIFFUSION RATIO
 C     
 C     DESCRIPTION
 C     -----------
@@ -977,8 +978,9 @@ C     RUN THROUGH ALL SPECIES
 C     -----------------------
 C     RSC 08-AUG-2012 EVALUATE ALL SPECIES
 C     RSC 08-JUN-2015 REMOVE Nth SPECIES TREATMENT
-C     RSC/VM 03-DEC-2023 BUG FIX CONVERT RHO Y TO Y
       DO ISPEC = 1,NSPEC
+
+C       =======================================================================
 
 C       YRHS CONTAINS RHO Y: CONVERT TO Y
 C       Y IS PARALLEL
@@ -992,14 +994,7 @@ C       Y IS PARALLEL
           ENDDO
         ENDDO
 
-      ENDDO
-
-C     =========================================================================
-
-C     RUN THROUGH ALL SPECIES
-C     -----------------------
-C     RSC/VM 03-DEC-2023 BUG FIX CONVERT RHO Y TO Y
-      DO ISPEC = 1,NSPEC
+C       =======================================================================
 
 C       Y EQUATION: CONVECTIVE TERMS
 C       ----------------------------
@@ -2562,6 +2557,7 @@ C       =======================================================================
 
 C       SORET EFFECT (THERMAL DIFFUSION) TERMS
 C       RSC 16-JUN-2023 BUG FIX THERMAL DIFFUSION RATIO
+C       RSC 22-MAR-2026 BUG FIX THERMAL DIFFUSION RATIO
         IF(FLMSOR(ISPEC))THEN
 
 C         FIRST AND SECOND DERIVATIVES OF LN(TEMPERATURE) ALREADY STORED
@@ -2571,8 +2567,8 @@ C         FIRST AND SECOND DERIVATIVES OF LN(TEMPERATURE) ALREADY STORED
               DO IC = ISTAB,ISTOB
 
                 STORE7(IC,JC,KC) = DIFMIX(IC,JC,KC)*YRHS(IC,JC,KC,ISPEC)
-C     +                            *TDRMIX(IC,JC,KC)
-     +                          *TDRMIX(IC,JC,KC)*XMOLFR(ISPEC,IC,JC,KC)
+     +                            *TDRMIX(IC,JC,KC)
+C     +                          *TDRMIX(IC,JC,KC)*XMOLFR(ISPEC,IC,JC,KC)
   
               ENDDO
             ENDDO

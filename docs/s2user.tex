@@ -18,7 +18,9 @@
 Report number CUED--THERMO--2012/04 (2nd ed.)\\[1mm]
 November 2013\\[5mm]
 Updated for {\tt SENGA2} v3.0\\[1mm]
-November 2023
+November 2023\\[5mm]
+Updated for {\tt SENGA2} v3.1\\[1mm]
+April 2026
 \end{center}
 
 \newpage
@@ -402,15 +404,13 @@ for species $\alpha$.  The heat flux vector is written as
 \begin{equation}
 q_{k} = -\lambda\frac{\partial T}{\partial x_{k}} +
 \sum_{\alpha=1}^{N}\rho V_{\alpha,k} Y_{\alpha} h_{\alpha}
-	-\sum_{\alpha=1}^{N}\frac{R^{0}T}{W_{\alpha}X_{\alpha}}
-\theta_{\alpha}^{(T)}\hat{d}_{\alpha,k}
+	-\sum_{\alpha=1}^{N}\frac{R^{0}T}{W_{\alpha}}
+	 \theta_{\alpha}^{(T)}\hat{d}_{\alpha,k}
 \label{QMAV}
 \end{equation}
 where $\lambda$ is now the mixture--averaged thermal conductivity.  The
-final term represents the diffusion thermal flux or Dufour effect, in which
-$X_{\alpha} = Y_{\alpha}W_{m}/W_{\alpha}$ is the mole fraction of speciess
-$\alpha$.  For
-completeness it should be noted that the viscosity (see
+final term represents the diffusion thermal flux or Dufour effect.
+For completeness it should be noted that the viscosity (see
 eq.\ref{VISCSTRESS}) is also now a mixture--averaged quantity. 
 
 Values of the viscosity $\mu_{\alpha}$ and thermal conductivity
@@ -434,10 +434,12 @@ form \cite{Transport}
 \end{eqnarray}
 The binary thermal diffusion ratio is expressed as
 $\theta_{\alpha\beta}^{(T)} =
-\hat{\theta}_{\alpha\beta}^{(T)}X_{\alpha}X_{\beta}$ and a polynomial fit is
-used for the thermal diffusion factor $\hat{\theta}_{\alpha\beta}^{(T)}$.
-The form of the polynomial for the thermal diffusion factor is slightly
-different due to its weaker dependence on temperature: 
+\hat{\theta}_{\alpha\beta}^{(T)}X_{\alpha}X_{\beta}$ where
+$X_{\alpha} = Y_{\alpha}W_{m}/W_{\alpha}$ is the mole fraction of species
+$\alpha$.
+The polynomial fit
+used for the thermal diffusion factor $\hat{\theta}_{\alpha\beta}^{(T)}$
+is in a slightly different form due to its weaker dependence on temperature: 
 \begin{equation}
 \frac{\hat{\theta}_{\alpha\beta}^{(T)}}{\hat{\theta}_{0\alpha\beta}^{(T)}}
 = \sum_{j=1}^{J}c_{\alpha\beta,j}\left(\frac{T}{T_{0}}\right)^{j-1}
@@ -480,16 +482,18 @@ D_{\alpha} = \frac{\sum_{\beta\neq\alpha=1}^{N} X_{\beta}W_{\beta}}
 {W_{m}\sum_{\beta\neq\alpha=1}^{N} X_{\beta}/D_{\alpha\beta}}
 \label{COMBODIFF}
 \end{equation}
-Finally, the combination rule for the thermal diffusion factor is
+Finally, the combination rule for the thermal diffusion ratio is
 \cite{ChapmanCowling}
 \begin{equation}
-\hat{\theta}_{\alpha}^{(T)} = \sum_{\beta\neq\alpha=1}^{N}
+\theta_{\alpha}^{(T)} = 
+\frac{\hat{\theta}_{\alpha}^{(T)}}{X_{\alpha}} =
+\sum_{\beta\neq\alpha=1}^{N}
 \hat{\theta}_{\alpha\beta}^{(T)}X_{\beta}
 \label{COMBOTDR}
 \end{equation}
 This rule is applied for species $\alpha$ for which $W_{\alpha}$ is less than
 a specified limiting value, typically taken to be 5kg/kmol.  For all other
-species $\hat{\theta}_{\alpha}^{(T)}$ is set equal to zero.
+species $\theta_{\alpha}^{(T)}$ is set equal to zero.
 
 The logarithmic form of the polynomials (\ref{LOGPOLY}) can be computationally
 expensive for large numbers of species $N$.  There are $N$ species viscosities
@@ -3575,14 +3579,15 @@ edited directly or it may be generated using the chemical preprocessor
  *                           *
  *****************************
  Species list:
-   16
+    8
     1   CH4       
     2   O2        
     3   CO2       
-    .
-    .
-    .
-   16   N2        
+    4   H2O       
+    5   H2        
+    6   H         
+    7   CO        
+    8   N2        
  Species data:
   1.0000E+05
     1  1.6000E+01
@@ -3607,136 +3612,128 @@ edited directly or it may be generated using the chemical preprocessor
     .
     .
     .
-   16  2.8000E+01
+    8  2.8000E+01
   1.0000E+00
     2
   3.0000E+02  1.0000E+03    7
   3.2986770E+00
   1.4082404E-03
-    .
-    .
-    .
+ -3.9632220E-06
+  5.6415150E-09
+ -2.4448540E-12
+ -1.0208999E+03
   3.9503720E+00
   1.0000E+03  5.0000E+03    7
   2.9266400E+00
   1.4879768E-03
-    .
-    .
-    .
+ -5.6847600E-07
+  1.0097038E-10
+ -6.7533510E-15
+ -9.2279770E+02
   5.9805280E+00
  Step rate data:
-   35
-    1  2.0000E+11  0.0000E+00  7.0338E+07
-    2  1.8000E+07  1.0000E+00  3.6953E+07
-    3  1.1700E+06  1.3000E+00  1.5181E+07
-    .
-    .
-    .
-   34  9.8600E+08  0.0000E+00 -2.1227E+07
-   35  2.8600E+10  0.0000E+00  1.3729E+08
+    6
+    1  2.2000E-05  3.0000E+00  3.6600E+07
+    2  2.0400E+04  1.5000E+00  9.0230E+07
+    3  2.3000E+12 -8.0000E-01  0.0000E+00
+    4  2.0000E+05  0.0000E+00  7.0300E+07
+    5  5.8300E+05  1.5000E+00  1.3474E+08
+    6  1.5000E+00  0.0000E+00  1.4505E+08
  Step species-list:
-    1    4
-    1    1       2
-    1    2       6
-    1    3       7
-    1    4       8
+    1    5
+    1    1       1
+    1    2       4
+    1    3       5
+    1    4       6
+    1    5       7
     .
     .
     .
-   35    4
-   35    1       4
-   35    2       7
-   35    3       9
-   35    4      10
+    6    4
+    6    1       2
+    6    2       4
+    6    3       5
+    6    4       6
  Step reactant-list:
-    1    2
-    1    1       2
-    1    2       8
+    1    4
+    1    1       1
+    1    2       4
+    1    3       6
+    1    4       6
     .
     .
     .
-   35    2
-   35    1       4
-   35    2       9
+    6    4
+    6    1       4
+    6    2       4
+    6    3       6
+    6    4       6
  Step product-list:
-    1    2
-    1    1       6
-    1    2       7
+    1    5
+    1    1       5
+    1    2       5
+    1    3       5
+    1    4       5
+    1    5       7
     .
     .
     .
-   35    2
-   35    1       7
-   35    2      10
+    6    4
+    6    1       2
+    6    2       5
+    6    3       5
+    6    4       5
  Step reactant coefficient-list:
     1    0
     2    0
     3    0
-    .
-    .
-    .
-   35    0
+    4    0
+    5    0
+    6    0
  Step product coefficient-list:
     1    0
     2    0
     3    0
-    .
-    .
-    .
-   35    0
+    4    0
+    5    0
+    6    0
  Species delta-list:
     1    1 -1.0
-    1    2  1.0
-    1    3  1.0
-    1    4 -1.0
+    1    2 -1.0
+    1    3  4.0
+    1    4 -2.0
+    1    5  1.0
     .
     .
     .
-   35    1 -1.0
-   35    2  1.0
-   35    3 -1.0
-   35    4  1.0
+    6    1  1.0
+    6    2 -2.0
+    6    3  3.0
+    6    4 -2.0
  Third-body list:
-    2
-    1   M1        
-    2   M2        
+    1
+    1   M         
  Third-body step-list:
     1       0
     2       0
-    3       0
-    .
-    .
-    .
-   35       0
+    3       1
+    4       0
+    5       0
+    6       0
  Third-body efficiencies:
     1    1  1.0000E+00
     1    2  1.0000E+00
-    1    3  1.0000E+00
-    .
-    .
-    .
-    1   16  1.0000E+00
-    2    1  6.5000E+00
-    2    2  4.0000E-01
-    2    3  1.5000E+00
-    .
-    .
-    .
-    2   16  4.0000E-01
+    1    3  1.5000E+00
+    1    4  6.5000E+00
+    1    5  1.0000E+00
+    1    6  1.0000E+00
+    1    7  1.0000E+00
+    1    8  4.0000E-01
  Gibbs step-list:
     0
  Lindemann step-list:
-    2
-    1       0
-    2       0
-    3       0
-    .
-    .
-    .
-   35       0
+    0
  Lindemann step rate data:
-    1  1.0000E+14  0.0000E+00  3.6006E+08  1.0000E+00
-    2  8.2500E+08  0.0000E+00 -8.0847E+07  1.0000E+00
  Troe step-list:
     0
  Troe step rate data:
@@ -3749,8 +3746,7 @@ edited directly or it may be generated using the chemical preprocessor
  End of file
 \end{verbatim}
 The example shown is an abbreviated version of the chemical data file for the
-Smooke--Giovangigli 25--step methane oxidation mechanism
-\cite{SmookeGiovangigli}.  In most cases
+Peters-Williams 4-step methane oxidation mechanism \cite{PW87}.  In most cases
 it is expected that the chemical data file
 will be generated using the chemical data preprocessor {\tt PPCHEM} described
 below, although some manual editing may be required also.\\
@@ -4079,59 +4075,61 @@ edited directly or it may be generated using the molecular transport
 preprocessor {\tt PPDIFF} (see below).  The file format is as shown:
 
 \begin{verbatim}
- ***********************************
- *                                 *
- * mol trans data file (refitted)  *
- *                                 *
- ***********************************
+ *****************************
+ *                           *
+ *  Output file from ppdiff  *
+ *                           *
+ *****************************
  Species list:
-   16
+    8
     1   CH4       
     2   O2        
     3   CO2       
-    .
-    .
-    .
-   16   N2        
+    4   H2O       
+    5   H2        
+    6   H         
+    7   CO        
+    8   N2        
  Molecular transport reference data:
   1.0000E+05  3.0000E+02
  Viscosity
-    1    5
-  1.2966341E-06  1.1418159E-05 -1.4267490E-06  1.2998504E-07 -4.6395792E-09
-    2    5
-  3.6949207E-06  1.9024078E-05 -2.3394625E-06  2.1456607E-07 -7.7008875E-09
+    1    4
+ -1.1380023E+01  8.3399272E-01 -1.0610784E-01  1.9781114E-02
+    2    4
+ -1.0789821E+01  7.7597711E-01 -8.1514493E-02  1.6581773E-02
     .
     .
     .
-   16    5
-  3.6074817E-06  1.6199721E-05 -1.9606191E-06  1.7893816E-07 -6.4170127E-09
+    8    4
+ -1.0922972E+01  7.5708911E-01 -7.0590841E-02  1.4355753E-02
  Thermal conductivity
-    1    5
- -1.2831256E-02  4.1542324E-02  6.3739010E-03 -8.6797239E-04  3.2304703E-05
-    2    5
-  2.0646827E-03  2.6338638E-02 -1.9263777E-03  1.4720594E-04 -4.8613114E-06
+    1    4
+ -3.3549747E+00  1.3650012E+00  2.7029536E-03 -4.1537210E-02
+    2    4
+ -3.6301886E+00  8.9192179E-01 -4.4519736E-02  4.0535492E-03
     .
     .
     .
-   16    5
-  4.6350248E-03  2.2603904E-02 -1.2366890E-03  7.5060595E-05 -2.2927656E-06
+    8    4
+ -3.6486043E+00  7.9484049E-01  2.3989013E-02 -1.1993908E-02
  Binary diffusion coefficient
-    1    5
-    1  3.4672820E+04  8.7636400E+03 -5.8103433E+02  2.3180215E+01 -2.9574313E-01
-    2    5
-    1  3.4261395E+04  1.0377953E+04 -8.9449417E+02  5.3945799E+01 -1.4494840E+00
-    2  3.6010755E+04  1.2663573E+04 -1.2868176E+03  9.2027439E+01 -2.8691636E+00
+    1    4
+    1 -1.0664330E+01  1.8306004E+00 -9.2093378E-02  1.6338529E-02
+    2    4
+    1 -1.0685941E+01  1.8046552E+00 -8.3432209E-02  1.5768260E-02
+    2 -1.0767064E+01  1.7805827E+00 -7.2472640E-02  1.3963040E-02
     .
     .
     .
-   16    5
-    1  3.4154465E+04  1.0903273E+04 -1.0069525E+03  6.6246182E+01 -1.9322361E+00
-    2  3.5621735E+04  1.3064776E+04 -1.3706503E+03  1.0021295E+02 -3.1747566E+00
-    3  5.1884271E+04  1.1392345E+04 -5.2729777E+02 -8.0689556E-01  9.2255416E-01
-    .
-    .
-    .
-   16  3.5211804E+04  1.3601002E+04 -1.5086867E+03  1.1609619E+02 -3.8087407E+00
+    8    4
+    1 -1.0693379E+01  1.7961047E+00 -7.8556012E-02  1.4587746E-02
+    2 -1.0765801E+01  1.7736936E+00 -7.0453581E-02  1.3963040E-02
+    3 -1.1044698E+01  1.8494119E+00 -1.0073741E-01  1.7922621E-02
+    4 -1.0265370E+01  1.9507609E+00 -1.1580786E-01  1.4868015E-02
+    5 -9.4446587E+00  1.7088596E+00 -3.6525108E-02  7.8978109E-03
+    6 -8.9959759E+00  1.7980866E+00 -7.9106137E-02  1.4587746E-02
+    7 -1.0774890E+01  1.7646691E+00 -6.3980368E-02  1.2305278E-02
+    8 -1.0766127E+01  1.7642966E+00 -6.3872807E-02  1.2305278E-02
  Thermal diffusion ratio
     1    4
     2    4
@@ -4142,20 +4140,19 @@ preprocessor {\tt PPDIFF} (see below).  The file format is as shown:
     .
     .
     .
-   16    4
+    8    4
     1 -1.5134891E+00  3.2827098E-02 -4.1863086E-03  1.7698924E-04
     2  3.6970212E-01 -9.0121664E-03  1.3088089E-03 -6.3189059E-05
     3  1.2372262E+00 -2.4802472E-02  3.0555189E-03 -1.3219420E-04
-    .
-    .
-    .
-   15  2.8259339E-01 -3.9318625E-03  3.4921106E-04 -1.1130591E-05
+    4 -1.2042447E+00  1.0607508E-02 -3.1499006E-04 -1.5912879E-05
+    5 -4.7403690E+00  1.0675587E-01 -1.6425103E-02  8.2494454E-04
+    6 -5.1667386E+00  1.1066503E-01 -1.3936376E-02  5.8184349E-04
+    7  0.0000000E+00  0.0000000E+00  0.0000000E+00  0.0000000E+00
  End of file
 \end{verbatim}
 The example shown is an abbreviated version of the molecular transport
 data file for the
-Smooke--Giovangigli 25--step methane oxidation mechanism
-\cite{SmookeGiovangigli}.\\
+Peters--Williams 4-step methane oxidation mechanism \cite{PW87}.\\
 
 \noindent
 The first five lines are treated as a header and are read but ignored by
@@ -4232,39 +4229,43 @@ The file ends with an end--of--file line.
 
 \subsection{Radiation Data}
 The radiation data file {\tt radn.dat} must be provided whenever
-radiation heat transfer is activated.  The file format is as shown:
+radiation heat transfer is activated.  the file format is as shown:
 
 \begin{verbatim}
- *****************************
- *                           *
- *  Output file from ppradn  *
- *                           *
- *****************************
+ *************************
+ *                       *
+ *  Radiation data file  *
+ *                       *
+ *************************
  Species list:
-   16
-    1   CH4
-    2   O2
-    3   CO2
-    .
-    .
-    .
-   16   N2
- Planck mean absorption coefficient data
+    8
+    1   CH4       
+    2   O2        
+    3   CO2       
+    4   H2O       
+    5   H2        
+    6   H         
+    7   CO        
+    8   N2        
+Planck mean absorption coefficient data
     4
     1    6
-  1.0170150E-04 -7.9473210E-08  4.3424460E-12  1.0486110E-14 -2.2878610E-18
-  0.0000000E+00
-    .
-    .
-    .
-   11    6
-  1.5653600E-05  1.4839140E-07 -2.6560350E-10  1.6879800E-13 -4.6744730E-17
-  4.7678870E-21
+  1.017015D-04  -7.947321D-08   4.342446D-12   1.048611D-14   -2.287861D-18
+  0.0D0
+    3    6
+  3.24420D-04    7.537513D-07  -1.535140D-09   9.487940D-13   -2.509259D-16
+  2.447995D-20
+    4    6
+  6.869480D-04  -1.523490D-06   1.417848D-09  -6.620996D-13    1.524150D-16
+ -1.373456D-20
+    7    6
+  1.565360D-05   1.483914D-07  -2.656035D-10   1.687980D-13   -4.674473D-17
+  4.767887D-21
  End of file
 \end{verbatim}
-The example shown is an abbreviated version of the radiation data file for
-the Smooke--Giovangigli 25--step methane oxidation mechanism
-\cite{SmookeGiovangigli}.\\
+The example shown is the complete radiation data file for the 
+Peters--Williams 4-step methane oxidation mechanism \cite{PW87}.  Note
+that there is no preprocessor for radiation data.\\
 
 \noindent
 The first five lines are treated as a header and are read but ignored by
@@ -4325,69 +4326,55 @@ laminar methane--air flame.
 
 
 \newpage
-\section{Pre--Processors}
-A set of pre--processing programs is provided to allow for the construction of
-the input data files required by the {\tt SENGA2} code.  The pre--processors
-are stored in the subdirectory {\tt ppchem}.  Within this subdirectory there
-are further subdirectories containing the pre--processor source codes
-({\tt codes}), a set of files describing commonly--used reaction mechanisms
-({\tt mechanisms}), and data files containing information on the thermochemical
-properties ({\tt thermodata}), molecular transport properties ({\tt diffdata})
-and thermal radiation properties ({\tt radndata}) of many different chemical
-species.  There is a further subdirectory ({\tt output}) containing the
-pre--processed output files for the various commonly--used reaction mechanisms. 
-The pre--processed output files are ready to use (after renaming) as input
-files for {\tt SENGA2}.
-
-\subsection{Chemistry Pre-Processor {\tt PPCHEM}}
-The chemical data file is most easily constructed using the chemistry 
+\section{Chemistry Pre-Processor {\tt PPCHEM}}
+The chemical data file is most easily constructed using a chemistry 
 pre--processor program named {\tt PPCHEM}.  This program requires two input
-files: a reaction mechanism file and a thermochemical data file.  For
-simplicity, these have the fixed filenames {\tt mech.mec} and {\tt thrm.thr}
-respectively.  The correct reaction mechanism file and thermochemical data file
-must be copied across before {\tt PPCHEM} is run.  The output file from
-{\tt PPCHEM} has the fixed filename {\tt chem.chm} and can be renamed and
-stored as required.  This file is in the correct format to be read by
-{\tt SENGA2} using the fixed filename {\tt chem.dat}.\\
+files: a reaction mechanism file and a thermochemical data file.  At start-up,
+{\tt PPCHEM} will prompt for the names of the reaction mechanism file and the
+thermochemical data file to be read, and for the name of the chemical data
+output file to be written.  If required, a simple control file
+containing these filenames can be constructed
+and preconnected to the standard input.
+By default, reaction mechanism filenames have the extension {\tt .mec},
+thermochemical data filenames have the extension {\tt .thr} and chemical
+data output filenames have the extension {\tt .chm}.  The chemical data
+output file from {\tt PPCHEM} is in the correct format to be read by
+{\tt SENGA2} using the fixed filename {\tt chem.dat}.
 
 \noindent
 The reaction mechanism file has the following format:
 \begin{verbatim}
 #
-# Smooke/Giovangigli 25-step methane mechanism 
+# Peters-Williams 4-step methane mechanism 
 #
-# Lecture Notes in Physics 384, Springer 1991
+# From Peters, N. and Williams, F.A.: Combust.Flame 68, 185-207, 1987.
 #
 Species list
 1    CH4    methane
 2    O2     oxygen
 3    CO2    carbon dioxide
-      .
-      .
-      .
-16   N2     nitrogen
+4    H2O    water vapour
+5    H2     hydrogen
+6    H      hydrogen atom
+7    CO     carbon monoxide
+8    N2     nitrogen
 END
 Third body list
-1     M1
-2     M2
-CH4   6.5
-O2    0.4
-      .
-      .
-      .
+1     M
+CO2   1.5
+H2O   6.5
 N2    0.4
 END
 Mechanism step list
-1    O2     +H              =>OH     +O         2.000E+14  0.0    16800.0
-2    H2     +O              =>OH     +H         1.800E+10  1.0     8826.0
-3    H2     +OH             =>H2O    +H         1.170E+09  1.3     3626.0
-      .
-      .
-      .
-35   H2O    +HO2            =>H2O2   +OH        2.860E+13  0.0    32790.0
+1    CH4    +2H    +H2O     =>CO     +4H2       2.200E+04  3.0       36.60
+2    CO     +H2O            =>CO2    +H2        2.040E+07  1.5       90.23
+3    2H     +M              =>H2     +M         2.300E+18 -0.8        0.00
+4    O2     +3H2            =>2H2O   +2H        2.000E+14  0.0       70.30
+5    CO2    +H2             =>CO     +H2O       5.830E+08  1.5      134.74
+6    2H2O   +2H             =>O2     +3H2       1.500E+09  0.0      145.05
 END   
-Conversion factor list (length, moles, time, temp, energy to SI units)
-1.0D-2   1.0D-3   1.0D0   1.0D0   4.186798
+Conversion factor list (length, kmols, time, temp, energy)
+1.0D-2   1.0D-3   1.0D0   1.0D0   1.0D3
 END
 End of file
 \end{verbatim}
@@ -4487,9 +4474,9 @@ every step in the mechanism.  The conversion factor list consists of
 a header line (which is ignored) followed by a line containing five real
 numbers separated by spaces and giving the values of the conversion
 factors for length, amount of substance, time, temperature and energy.
-The file is terminated by a line containing the phrase ``{\tt End of file}''.\\
+The file is terminated by a line containing the phrase ``{\tt End of file}''. 
 
-\noindent
+\subsection{Thermochemical Data}
 The thermochemical data file has the following format:
 \begin{verbatim}
 *****************************
@@ -4567,34 +4554,34 @@ using data from any preferred source.  A particularly useful data source is the
 {\tt CHEMKIN} database.  A further
 preprocessing program is {\tt PPTHRM} which reads a {\tt CHEMKIN}
 format database file together with a species data file in order to generate a
-thermochemical data file for {\tt PPCHEM}.
-The {\tt CHEMKIN} format of the thermochemical database file is given in
-relevant publications, e.g. \cite{Chemkin}.
+thermochemical data file for {\tt PPCHEM}.  At startup, {\tt PPTHRM}
+will prompt for the names of the species data file and the {\tt CHEMKIN}
+format thermodynamic database file, for the value of the reference
+pressure used in the construction of the thermodynamic data, and for the name
+of the thermochemical data file to be output.  Alternatively,
+this information can be provided in a control file preconnected to
+standard input.  The default filename extension
+for the species data file is {\tt .spc}, for the thermodynamic database
+file it is {\tt .src}, and for the thermochemical data file it is {\tt
+.thr} as previously indicated.
 
-
-The species data file has the fixed filename {\tt spec.spc} while the
-thermochemical database file is stored in subdirectory {\tt thermodata} with
-the fixed filename {\tt thermochem.dat}.  The relevant species data file must
-be copied across before {\tt PPTHRM} is run.  The output from {\tt PPTHRM} is
-the thermochemical data file with the fixed filename {\tt thrm.thr}, ready to
-be used by {\tt PPCHEM}.\\
-
-\noindent
-The format of the species data file is: 
+The {\tt CHEMKIN} format of the database file is given in relevant
+publications.  The format of the species data file is: 
 \begin{verbatim}
 #
-# Smooke/Giovangigli 25-step methane mechanism 
+# Peters-Williams 4-step methane mechanism 
 # Molar masses and Lewis numbers
-# Lecture Notes in Physics 384, Springer 1991 
+# From Peters, N. and Williams, F.A.: Combust.Flame 68, 185-207, 1987.
 #
-Species data list
+Species list
 1    CH4       16.0        0.97
 2    O2        32.0        1.11
 3    CO2       44.0        1.39
-     .
-     .
-     .
-16   N2        28.0        1.00
+4    H2O       18.0        0.83
+5    H2         2.0        0.30
+6    H          1.0        0.18
+7    CO        28.0        1.10
+8    N2        28.0        1.00
 END
 End of file
 \end{verbatim}
@@ -4605,32 +4592,33 @@ that each line contains two real numbers in place of the species name.
 These numbers correspond to the molar mass and the Lewis number
 respectively. 
 
-\subsection{Molecular Transport Pre-Processor {\tt PPDIFF}}
+\newpage
+\section{Molecular Transport Pre-Processor {\tt PPDIFF}}
 The molecular transport data file is most easily constructed using a
 molecular transport pre--processor program named {\tt PPDIFF}.  This program
 requires four input files: a species data file, a thermochemical data file,
-a diffusion database file and a collision database file.
-
-The species data file is identical to the species data file required by the
-thermochemical pre--processor {\tt PPTHRM} and has the same fixed filename
-{\tt spec.spc}.  The thermochemical data file is identical to the file produced
-by the thermochemical pre--processor {\tt PPTHRM} and has the same fixeds
-filename {\tt thrm.thr}.  The species data 
+a diffusion data file and a collision data file.  At start--up,
+{\tt PPDIFF} will prompt for the names of the four files to be read, and for
+the name of the molecular transport data file to be written as output.  
+A control file containing a list of the filenames can be provided
+and preconnected to the standard input.  The species data file is identical
+to the species data file required by the thermochemical pre--processor {\tt
+PPTHRM}, and has the default filename extension {\tt .spc}.  The thermochemical
+data file is identical to the file produced by the thermochemical
+pre--processor {\tt PPTHRM} and has the extension {\tt .thr}.  The species data 
 file and the thermochemical data file must be compatible with whichever
-reaction mechanism is in use.  The diffusion and collision database files are
-both stored in the subdirectory {\tt diffdata}.  The diffusion
-database file has the default filename {\tt diffusion.dat} and contains items
-of fundamental molecular data \cite{Transport}, while the collision database
-file has the default filename {\tt collision.dat} and contains tabulated data
+reaction mechanism is in use.  The diffusion
+data file has the default filename {\tt diffusion.dat} and contains items of
+fundamental molecular data \cite{Transport}, while the collision data file has
+the default filename {\tt collision.dat} and contains tabulated data
 describing the collision integrals \cite{MonchickMason}.  Both the diffusion
-database file and the collision database file contain data for many species
+data file and the collision data file contain data for many species
 and are unaffected by the choice of reaction mechanism.
-The output file from {\tt PPDIFF} has the fixed filename {\tt diff.dif} and
-can be renamed and stored as required.  This file is in the correct format to
-be read by {\tt SENGA2} using the fixed filename {\tt diff.dat}.\\
+The output file from {\tt PPDIFF} is in the correct format to be read by
+{\tt SENGA2} using the fixed filename {\tt diff.dat}.
 
 \noindent
-The diffusion database file has the fixed format:
+The diffusion data file has the fixed format:
 \begin{verbatim}
 #
 #   Diffusion preprocessor PPDIFF
@@ -4694,7 +4682,7 @@ The file ends with a line containing only the keyword
 ``{\tt END}''.\\
 
 \noindent
-The collision database file has the fixed format:
+The collision data file has the fixed format:
 \begin{verbatim}
 #
 #  Diffusion preprocessor ppdiff
@@ -4777,13 +4765,15 @@ data for the collision integrals
 $\Omega_{\alpha\beta}^{(1,1)*}$ and $\Omega_{\alpha\beta}^{(2,2)*}$ followed
 by the collision integral ratios
 \begin{equation}
-A^{*} = \frac{\Omega_{\alpha\beta}^{(2,2)*}}{\Omega_{\alpha\beta}^{(1,1)*}}
+A_{\alpha\beta}^{*} =
+\frac{\Omega_{\alpha\beta}^{(2,2)*}}{\Omega_{\alpha\beta}^{(1,1)*}}
 ;\hspace{10mm}
-B^{*} =
+B_{\alpha\beta}^{*} =
 \frac{5\Omega_{\alpha\beta}^{(1,2)*}-4\Omega_{\alpha\beta}^{(1,3)*}}
 {\Omega_{\alpha\beta}^{(1,1)*}}
 ;\hspace{10mm}
-C^{*} = \frac{\Omega_{\alpha\beta}^{(1,2)*}}{\Omega_{\alpha\beta}^{(1,1)*}}.
+C_{\alpha\beta}^{*} =
+\frac{\Omega_{\alpha\beta}^{(1,2)*}}{\Omega_{\alpha\beta}^{(1,1)*}}.
 \label{COLRATS}
 \end{equation}
 Each of these five quantities is a function of reduced temperature
@@ -4796,7 +4786,7 @@ that row, and the rest of the columns contain the collision integral data
 values indexed on $T_{\alpha\beta}^{*}$ and $\delta_{\alpha\beta}^{*}$.
 The file ends with a comment line and an end--of--file line.
 
-\subsubsection{Molecular transport coefficients}
+\subsection{Molecular transport coefficients}
 The viscosity $\mu_{\alpha}$, thermal conductivity $\lambda_{\alpha}$,
 binary diffusion coefficients $D_{\alpha\beta}$ and thermal diffusion
 ratios $\hat{\theta}_{\alpha\beta}^{(T)}$ are evaluated using formulae
@@ -4879,8 +4869,8 @@ and this may be combined with the formula for the viscosity (\ref{SPECVIS})
 to yield
 \begin{equation}
 \frac{\rho D_{\alpha\alpha}}{\mu_{\alpha}} = \frac{3}{5}\sqrt{2}
-\frac{\Omega_{\alpha\alpha}^{(2,2)*}}{\Omega_{\alpha\alpha}^{(1,1)*}}
-= \frac{3}{5}\sqrt{2}A^{*}(T_{\alpha}^{*},\delta_{\alpha}^{*})
+\frac{\Omega_{\alpha\alpha}^{(2,2)*}}{\Omega_{\alpha\alpha}^{(1,1)*}} =
+\frac{3}{5}\sqrt{2}A^{*}_{\alpha\beta}(T_{\alpha}^{*},\delta_{\alpha}^{*})
 \end{equation}
 The rotational relaxation collision number $Z_{\alpha}^{\rm rot}$ is
 obtained from \cite{BrauJonkman}
@@ -4999,25 +4989,24 @@ obtained according to (\ref{LOGPOLY}).\\
 
 \noindent
 The binary thermal diffusion factor for each pair of species is expressed in
-terms of collision integral ratios according to \cite{ClarkJones}
+terms of collision integral ratios according to \cite{MonchickMason}
 \begin{equation}
 \hat{\theta}_{\alpha\beta}^{T} =
-\frac{15}{2}\frac{\left(2\hat{A}_{\alpha\beta}^{*}+5\right)
-\left(6\hat{C}_{\alpha\beta}^{*}-5\right)}
-{\hat{A}_{\alpha\beta}^{*}
-\left(16\hat{A}_{\alpha\beta}^{*}-12\hat{B}_{\alpha\beta}^{*}+55\right)}
+\frac{15}{2}c_{\alpha\beta}\frac{\left(2A_{\alpha\beta}^{*}+5\right)
+\left(6C_{\alpha\beta}^{*}-5\right)}
+{A_{\alpha\beta}^{*}
+\left(16A_{\alpha\beta}^{*}-12B_{\alpha\beta}^{*}+55\right)}
 \frac{W_{\beta}-W_{\alpha}}{W_{\beta}+W_{\alpha}}
 \label{SPECTDR}
 \end{equation}
-Here, the modified collision integral ratios are
-$\hat{A}_{\alpha\beta}^{*} = A_{\alpha\beta}^{*}/2$,
-$\hat{B}_{\alpha\beta}^{*} = B_{\alpha\beta}^{*}/3$ and
-$\hat{C}_{\alpha\beta}^{*} = C_{\alpha\beta}^{*}/3$, where
+Here, the collision integral ratios
 $A_{\alpha\beta}^{*}$, $B_{\alpha\beta}^{*}$
-and $C_{\alpha\beta}^{*}$ are defined in (\ref{COLRATS}) and are all functions
+and $C_{\alpha\beta}^{*}$ are given in (\ref{COLRATS}) and are all functions
 of the reduced temperature $T_{\alpha\beta}^{*}$ and reduced dipole moment
 $\delta_{\alpha\beta}^{*}$ as defined in
-(\ref{REDTEMPDIPMOM}).   As with the binary diffusion coefficients, the   
+(\ref{REDTEMPDIPMOM}).  The factor $c_{\alpha\beta}$ is an adjustable constant
+with a recommended value of 1/2 \cite{WarnatzConduc}.  As with the binary
+diffusion coefficients, the   
 evaluation of the thermal diffusion factors depends on whether the
 molecules are polar or non--polar, and the same procedure is followed to
 calculate $T_{\alpha\beta}^{*}$ and $\delta_{\alpha\beta}^{*}$ using
@@ -5058,47 +5047,6 @@ input to {\tt PPDFIT} this file has the fixed filename {\tt diff.dif}.  The
 output file from {\tt PPDFIT} has the fixed filename {\tt diffit.dat}.  After
 renaming as {\tt diff.dat} this file is ready to be used by the {\tt SENGA2}
 code. 
-
-\subsection{Radiation Data Pre--Processor {\tt PPRADN}}
-The data required to represent radiation heat transfer according to the
-approach described in sec.\ref{SEC:RADCAL} is most easily produced using a
-radiation data preprocessor program named {\tt PPRADN}.  The program requires
-two input files: a species data file and a radiation database file.  The
-species data file has the fixed filename {\tt spec.spc} and is identical to the
-species data file required by {\tt PPTHRM} and {\tt PPDIFF}.
-The radiation database file is stored in the subdirectory {\tt radndata} and
-has the fixed filename {\tt radiation.dat}.  The relevant species data file
-must be copied across before {\tt PPRADN} is run.  The radiation database file
-contains data for several radiating species and is unaffected by the choice of
-reaction mechanism.\\
-
-\noindent
-The format of the radiation database file is:
-\begin{verbatim}
- *****************************
- *                           *
- *  Radiation data file      *
- *                           *
- *****************************
-CH4                                                                            1
-    6                                                                          2
-  1.017015D-04  -7.947321D-08   4.342446D-12   1.048611D-14   -2.287861D-18    3
-  0.0D0                                                                        4
-CO2                                                                            1
-    6                                                                          2
-  3.24420D-04    7.537513D-07  -1.535140D-09   9.487940D-13   -2.509259D-16    3
-  2.447995D-20                                                                 4
-H2O                                                                            1
-    6                                                                          2
-  6.869480D-04  -1.523490D-06   1.417848D-09  -6.620996D-13    1.524150D-16    3
- -1.373456D-20                                                                 4
-CO                                                                             1
-    6                                                                          2
-  1.565360D-05   1.483914D-07  -2.656035D-10   1.687980D-13   -4.674473D-17    3
-  4.767887D-21                                                                 4
- END                                                                           1
-End of file
-\end{verbatim}
 
 \section{Utilities}
 
@@ -5262,6 +5210,8 @@ algorithm for any $N=2^{p}3^{q}5^{r}$, SIAM J. Sci. Stat. Comp. {\bf 13},
 676--686, 1992.
 \bibitem{FFTlib}R.S. Cant: A user's guide to discrete Fourier transforms,
 CUED Report, 2012.
+\bibitem{PW87}N. Peters, F.A. Williams: The asymptotic structure of
+stoichiometric methane--air flames, Combust. Flame, {\bf 68}, 183--207, 1987.
 \bibitem{HCB}J.O. Hirschfelder, C.F. Curtiss, R.B. Bird: {\it Molecular Theory
 of Gases and Liquids}, John Wiley and Sons, New York, 1954.
 \bibitem{WarnatzConduc}J. Warnatz: Influence of transport models on
@@ -5272,9 +5222,6 @@ rotational relaxation in diatomic gases, J. Chem. Phys. {\bf 52},
 477-484, 1970.
 \bibitem{MonchickMason}L. Monchick, E.A. Mason: Transport properties of
 polar gases, J. Chem. Phys. {\bf 35}, 1676-1697, 1961.
-\bibitem{ClarkJones}R. Clark Jones: On the theory of the thermal
-diffusion coefficient for isotopes, Phys. Rev. {\bf 58}, 111-122,
-1940.
 \end{thebibliography}
 
 \end{document}

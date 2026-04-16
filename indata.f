@@ -686,7 +686,7 @@ C         =========================
             ENDDO
           ENDDO
           WRITE(NCREPT,*)
-          WRITE(NCREPT,*)'Thermal diffusion factor'
+          WRITE(NCREPT,*)'Thermal diffusion ratio'
           DO ISPEC = 1,NSPEC
             WRITE(NCREPT,'(2I5)')ISPEC,NCOTDR
             DO JSPEC = 1,ISPEC-1
